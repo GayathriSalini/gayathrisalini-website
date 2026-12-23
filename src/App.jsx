@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FaGithub, FaLinkedinIn, FaEnvelope } from 'react-icons/fa6'
 import { Hero, Demo, useReveal } from './motion.jsx'
 import Journey from './Journey.jsx'
 import scedexaLogo from './assets/scedexa.png'
@@ -55,16 +56,25 @@ function Projects() {
 
 export default function App() {
   useReveal()
+  const [menu, setMenu] = useState(false)
   return (
     <>
       <header className="nav">
         <div className="wrap">
           <a className="brand" href="#top">Gayathri Salini</a>
-          <nav>
+          <button className="burger" aria-expanded={menu} aria-controls="menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}>
+            <span /><span />
+          </button>
+          <nav id="menu" className={menu ? 'open' : ''} onClick={() => setMenu(false)}>
             <a href="#experience">Experience</a>
             <a href="#projects">Projects</a>
             <a href="#skills">Skills</a>
             <a href="#education">Education</a>
+            <div className="only-phone">
+              <a href={github} aria-label="GitHub"><FaGithub /></a>
+              <a href={linkedin} aria-label="LinkedIn"><FaLinkedinIn /></a>
+              <a href={`mailto:${email}`} aria-label="Email"><FaEnvelope /></a>
+            </div>
           </nav>
         </div>
       </header>
@@ -159,6 +169,15 @@ export default function App() {
       </main>
 
       <footer className="wrap">
+        <div className="foot-phone">
+          <p>Gayathri Salini</p>
+          <div>
+            <a href={github} aria-label="GitHub"><FaGithub /></a>
+            <a href={linkedin} aria-label="LinkedIn"><FaLinkedinIn /></a>
+            <a href={`mailto:${email}`} aria-label="Email"><FaEnvelope /></a>
+          </div>
+          <a className="top" href="#top">Back to top ↑</a>
+        </div>
         <span>© 2026 Gayathri Salini · Kerala, India</span>
         <span><a href={github}>GitHub</a> <a href={linkedin}>LinkedIn</a> <a href={`mailto:${email}`}>Email</a></span>
       </footer>

@@ -15,7 +15,8 @@ function useRings(list) {
   useEffect(() => {
     const items = [...list.current.children]
     const hero = list.current.parentElement
-    const still = window.matchMedia('(max-width: 860px), (prefers-reduced-motion: reduce)')
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const phone = window.matchMedia('(max-width: 860px)')
     const start = performance.now()
     let frame
     const draw = (now) => {
@@ -37,8 +38,12 @@ function useRings(list) {
         const travelled = (outer ? i - INNER : i) * STEP + (time / seconds) * 360
         const along = ((travelled % loop) + loop) % loop
         const angle = ((90 + along) * Math.PI) / 180
-        const r = radius * width * (0.65 + 0.35 * open)
-        item.style.setProperty('--s', `${sizes[i % sizes.length] * width}px`)
+        // on a phone the circles follow the height, so they pass above and below the name
+        const height = hero.clientHeight
+        const base = phone.matches ? Math.max((outer ? 0.47 : 0.34) * height, outer ? 325 : 230) : radius * width
+        const size = phone.matches ? sizes[i % sizes.length] * 700 : sizes[i % sizes.length] * width
+        const r = base * (0.65 + 0.35 * open)
+        item.style.setProperty('--s', `${size}px`)
         item.style.transform = `translate(${Math.cos(angle) * r}px, ${Math.sin(angle) * r}px) scale(${0.7 + 0.3 * open})`
         item.style.opacity = along < 360 ? open : 0
       })
@@ -116,7 +121,7 @@ export function Demo({ prompt, steps }) {
 
 export function useReveal() {
   useEffect(() => {
-    const items = document.querySelectorAll('.section h2, .numbered article, .timeline li, .feature, .columns > div')
+    const items = document.querySelectorAll('.section h2, .numbered article, .timeline li, .feature, .columns > div, .journey .list li, .cta, footer')
     const watch = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return
       e.target.classList.add('in')

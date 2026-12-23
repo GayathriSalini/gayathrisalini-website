@@ -93,7 +93,7 @@ export default function Journey() {
         <ol>
           {stops.map((s) => (
             <li key={s.name}>
-              <span>{s.year} · {s.name}</span>
+              <span><Mark stop={s} />{s.year} · {s.name}</span>
               <h3>{s.role}</h3>
               <p>{s.text}</p>
             </li>
