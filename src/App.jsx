@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FaGithub, FaLinkedinIn, FaEnvelope } from 'react-icons/fa6'
 import { Hero, Demo, useReveal } from './motion.jsx'
 import Journey from './Journey.jsx'
@@ -21,15 +21,38 @@ const Timeline = ({ items }) => (
   </ol>
 )
 
+// the name each filter has in a shared link, e.g. ?type=ai-ml
+const slugs = { 'Full-stack': 'full-stack', 'AI and ML': 'ai-ml', Web: 'web' }
+const fromLink = () => {
+  const type = new URLSearchParams(window.location.search).get('type')
+  return Object.keys(slugs).find((name) => slugs[name] === type) || 'All'
+}
+
 function Projects() {
-  const [filter, setFilter] = useState('All')
+  const [filter, setFilter] = useState(fromLink)
+  const row = useRef(null)
+
+  // a shared link opens straight at the projects of that type
+  useEffect(() => {
+    if (fromLink() !== 'All') row.current.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
+  const choose = (name) => {
+    const url = new URL(window.location.href)
+    url.hash = ''
+    if (slugs[name]) url.searchParams.set('type', slugs[name])
+    else url.searchParams.delete('type')
+    window.history.replaceState(null, '', url)
+    setFilter(name)
+    setAll(false)
+  }
   const [all, setAll] = useState(false)
   const matches = projects.filter((p) => filter === 'All' || p[1] === filter)
   return (
     <>
-      <div className="filters" role="group" aria-label="Filter projects">
+      <div className="filters" ref={row} role="group" aria-label="Filter projects">
         {filters.map((f) => (
-          <button key={f} aria-pressed={f === filter} onClick={() => { setFilter(f); setAll(false) }}>{f}</button>
+          <button key={f} aria-pressed={f === filter} onClick={() => choose(f)}>{f}</button>
         ))}
       </div>
       <div className="grid">
